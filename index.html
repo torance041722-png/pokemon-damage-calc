@@ -134,6 +134,326 @@ body {
 .tab-content { display: none; }
 .tab-content.active { display: block; }
 
+/* ==================== 画面キャプチャ＆認識 ==================== */
+.navbar-capture-btn {
+  margin-left: auto; padding: 6px 12px;
+  background: #38a169; color: white; border: none; border-radius: 4px;
+  cursor: pointer; font-family: inherit; font-size: 12px;
+  transition: background 0.15s;
+}
+.navbar-capture-btn:hover { background: #2f855a; }
+
+.capture-preview {
+  background: white; border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+  padding: 10px 14px; margin-bottom: 10px;
+}
+.capture-preview-header {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 12px; color: #4a5568; margin-bottom: 6px;
+}
+.capture-preview-header .btn-group { display: flex; gap: 6px; }
+.capture-preview-img {
+  max-width: 100%; max-height: 300px;
+  border: 1px solid #cbd5e0; border-radius: 4px; display: block;
+}
+.capture-btn-small {
+  padding: 5px 12px; background: #2b6cb0; color: white;
+  border: none; border-radius: 4px; cursor: pointer;
+  font-family: inherit; font-size: 12px; font-weight: bold;
+}
+.capture-btn-small:hover { background: #2c5282; }
+.capture-btn-small.recognize { background: #d69e2e; }
+.capture-btn-small.recognize:hover { background: #b7791f; }
+.capture-btn-small.secondary { background: #718096; }
+.capture-btn-small.secondary:hover { background: #4a5568; }
+.capture-btn-small:disabled { background: #cbd5e0; cursor: not-allowed; }
+
+.capture-modal {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6); z-index: 9999;
+  align-items: center; justify-content: center; padding: 20px;
+}
+.capture-modal.open { display: flex; }
+.capture-modal-content {
+  background: white; border-radius: 10px;
+  max-width: 880px; width: 100%;
+  max-height: 80vh; overflow: hidden;
+  display: flex; flex-direction: column;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+.capture-modal-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 16px; background: #2b6cb0; color: white; font-weight: bold;
+}
+.capture-modal-close {
+  background: transparent; color: white; border: none;
+  font-size: 22px; cursor: pointer; padding: 0 4px;
+}
+.capture-source-grid {
+  padding: 12px; display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  overflow-y: auto;
+}
+.capture-source-card {
+  border: 1px solid #cbd5e0; border-radius: 6px;
+  padding: 6px; cursor: pointer; background: #f7fafc;
+  transition: border-color 0.15s, transform 0.1s;
+}
+.capture-source-card:hover { border-color: #2b6cb0; background: #ebf8ff; transform: translateY(-1px); }
+.capture-source-card img {
+  width: 100%; height: 124px; object-fit: contain;
+  background: #1a202c; border-radius: 4px; display: block;
+}
+.capture-source-name {
+  font-size: 11px; color: #2d3748; padding: 6px 4px 2px 4px;
+  word-break: break-all; line-height: 1.3;
+  max-height: 36px; overflow: hidden;
+}
+.capture-modal-loading { padding: 30px; text-align: center; color: #718096; }
+
+/* 切抜き座標調整スライダー */
+.crop-controls {
+  background: #f7fafc; border: 1px solid #e2e8f0;
+  padding: 8px 10px; border-radius: 4px;
+  margin-top: 6px; font-size: 11px;
+}
+.crop-controls-title {
+  font-weight: bold; color: #2b6cb0; margin-bottom: 6px;
+}
+.crop-slider-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px;
+}
+.crop-slider-row {
+  display: grid; grid-template-columns: 80px 1fr 44px 8px;
+  gap: 6px; align-items: center;
+}
+.crop-slider-row label { text-align: right; color: #2d3748; font-weight: bold; font-size: 11px; }
+.crop-slider-row input[type="range"] { width: 100%; height: 4px; }
+.crop-slider-row input[type="number"] {
+  width: 100%; padding: 2px 4px; font-size: 11px;
+  border: 1px solid #cbd5e0; border-radius: 3px; text-align: right;
+}
+
+/* OCR/認識デバッグプレビュー */
+.recog-debug {
+  margin-top: 10px; padding: 8px 10px;
+  background: #1a202c; color: #e2e8f0; border-radius: 6px;
+}
+.recog-debug-title { font-size: 11px; font-weight: bold; color: #fbd38d; margin-bottom: 6px; }
+.recog-debug-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+}
+.recog-debug-cell {
+  background: #2d3748; padding: 4px; border-radius: 4px;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.recog-debug-label { font-size: 10px; color: #cbd5e0; text-align: center; }
+.recog-debug-cell canvas { max-width: 100%; height: auto; background: white; border: 1px solid #4a5568; }
+
+/* ==================== Gemini AI 認識結果 ==================== */
+.gemini-row {
+  display: grid;
+  grid-template-columns: 22px 42px 1fr;
+  gap: 5px; align-items: center;
+  padding: 4px; margin-bottom: 4px;
+  background: white; border-radius: 4px;
+  border: 1px solid #e2e8f0;
+}
+.gemini-row.matched { border-color: #68d391; background: #f0fff4; }
+.gemini-row.no-match { border-color: #fc8181; background: #fff5f5; }
+.gemini-row.empty   { border-color: #e2e8f0; background: #f7fafc; opacity: 0.7; }
+.gemini-slot-num { font-size: 11px; font-weight: bold; color: #4a5568; text-align: center; }
+.gemini-icon {
+  width: 40px; height: 40px;
+  object-fit: contain; image-rendering: pixelated;
+  background: #edf2f7; border: 1px solid #cbd5e0; border-radius: 3px;
+}
+.gemini-icon-empty {
+  width: 40px; height: 40px;
+  background: #edf2f7; border: 1px dashed #cbd5e0; border-radius: 3px;
+  display: flex; align-items: center; justify-content: center;
+  color: #a0aec0; font-size: 18px;
+}
+.gemini-cell select {
+  width: 100%; padding: 3px 5px; font-size: 12px;
+  border: 1px solid #cbd5e0; border-radius: 3px;
+}
+.gemini-warn { color: #c53030; font-size: 10px; margin-top: 2px; }
+
+.gemini-actions-wrap { grid-column: 1 / -1; margin-top: 4px; }
+.gemini-actions {
+  display: flex; gap: 8px; justify-content: center;
+  padding: 10px 0;
+}
+.gemini-actions button {
+  padding: 8px 18px; font-size: 13px; font-weight: bold;
+  border: none; border-radius: 4px; cursor: pointer; font-family: inherit;
+}
+.gemini-confirm { background: #2f855a; color: white; }
+.gemini-confirm:hover { background: #276749; }
+.gemini-cancel { background: #718096; color: white; }
+.gemini-cancel:hover { background: #4a5568; }
+
+.gemini-raw-details {
+  margin-top: 8px;
+  background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 4px;
+  padding: 6px 10px;
+}
+.gemini-raw-details summary {
+  cursor: pointer; font-size: 11px; color: #4a5568; user-select: none;
+}
+.gemini-raw {
+  margin-top: 6px; padding: 8px 10px;
+  background: #1a202c; color: #e2e8f0;
+  font-family: 'Consolas', monospace; font-size: 11px;
+  border-radius: 4px;
+  white-space: pre-wrap; word-break: break-all;
+  max-height: 200px; overflow-y: auto;
+}
+
+/* ドラッグ範囲指定 UI（旧・互換のため残置） */
+.region-setup {
+  background: #1a202c; color: white;
+  padding: 8px 10px; border-radius: 6px;
+}
+.region-setup-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 8px; flex-wrap: wrap;
+}
+.region-setup-step {
+  font-size: 13px; flex: 1;
+  padding: 4px 8px;
+  background: #2d3748; border-radius: 4px;
+}
+.region-setup-actions {
+  display: flex; gap: 5px;
+}
+#region-canvas {
+  max-width: 100%; height: auto; display: block;
+  cursor: crosshair;
+  background: white;
+  border: 2px solid #4a5568; border-radius: 4px;
+  user-select: none;
+}
+
+/* 解析中ローディング */
+.recog-loading {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 40px 20px;
+  font-size: 14px; color: #4a5568; font-weight: bold;
+  background: #f7fafc; border: 1px dashed #cbd5e0; border-radius: 6px;
+}
+.recog-spinner {
+  width: 24px; height: 24px;
+  border: 3px solid #cbd5e0;
+  border-top-color: #2b6cb0;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* 認識ステータス */
+.recog-status {
+  margin-top: 8px; padding: 6px 10px;
+  background: #ebf8ff; border-left: 3px solid #2b6cb0;
+  border-radius: 3px; font-size: 12px; color: #2c5282;
+  display: none;
+}
+.recog-status.active { display: block; }
+.recog-status.error { background: #fff5f5; border-left-color: #c53030; color: #742a2a; }
+
+/* 認識結果表示 */
+.recog-results {
+  margin-top: 10px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+}
+.recog-team-panel {
+  background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 6px;
+  padding: 8px 10px;
+}
+.recog-team-panel.my { border-color: #2b6cb0; }
+.recog-team-panel.opp { border-color: #c53030; }
+.recog-team-header {
+  font-size: 12px; font-weight: bold; padding-bottom: 4px;
+  border-bottom: 2px solid currentColor; margin-bottom: 6px;
+}
+.recog-team-panel.my .recog-team-header { color: #2b6cb0; }
+.recog-team-panel.opp .recog-team-header { color: #c53030; }
+
+.recog-row {
+  display: grid;
+  grid-template-columns: 40px 1fr auto auto auto;
+  gap: 4px; align-items: center;
+  padding: 4px; margin-bottom: 4px;
+  background: white; border-radius: 4px;
+  border: 1px solid #e2e8f0;
+}
+.recog-row.high { border-color: #68d391; background: #f0fff4; }
+.recog-row.mid  { border-color: #f6ad55; background: #fffaf0; }
+.recog-row.low  { border-color: #fc8181; background: #fff5f5; }
+.recog-row canvas.icon {
+  width: 40px; height: 40px; background: #edf2f7;
+  image-rendering: pixelated; border: 1px solid #cbd5e0;
+}
+.recog-row .meta { min-width: 0; }
+.recog-row .meta-row1 { font-size: 11px; font-weight: bold; color: #1a365d;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recog-row .meta-row2 { font-size: 10px; color: #718096; }
+.recog-row select.override {
+  width: 110px; padding: 2px 4px; font-size: 11px;
+  border: 1px solid #cbd5e0; border-radius: 3px;
+}
+.recog-row button {
+  padding: 4px 8px; font-size: 10px; font-weight: bold;
+  border: none; border-radius: 3px; cursor: pointer; font-family: inherit;
+  color: white;
+}
+.recog-row button.atk { background: #2b6cb0; }
+.recog-row button.atk:hover { background: #2c5282; }
+.recog-row button.def { background: #c53030; }
+.recog-row button.def:hover { background: #9b2c2c; }
+.recog-row button:disabled { background: #cbd5e0; }
+
+/* ==================== スプライト初期化バナー ==================== */
+.sprite-init-banner {
+  background: linear-gradient(90deg, #2c5282, #2b6cb0);
+  color: white;
+  padding: 7px 14px;
+  display: flex; align-items: center; gap: 12px;
+  font-size: 12px;
+  border-bottom: 1px solid #1a365d;
+}
+.sprite-init-banner.success { background: linear-gradient(90deg, #276749, #38a169); }
+.sprite-init-banner.error { background: linear-gradient(90deg, #9b2c2c, #c53030); }
+.sprite-init-text { font-weight: bold; white-space: nowrap; }
+.sprite-init-bar {
+  flex: 1;
+  height: 8px;
+  background: rgba(0,0,0,0.25);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.sprite-init-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #68d391, #38a169);
+  transition: width 0.15s linear;
+}
+.sprite-init-count {
+  font-family: 'Consolas', monospace;
+  font-weight: bold;
+  white-space: nowrap;
+  min-width: 75px;
+  text-align: right;
+}
+.sprite-init-close {
+  background: rgba(255,255,255,0.2);
+  border: none; color: white; cursor: pointer;
+  padding: 2px 8px; border-radius: 3px;
+  font-family: inherit; font-size: 11px;
+}
+.sprite-init-close:hover { background: rgba(255,255,255,0.35); }
+
 /* ==================== 手持ち登録パネル ==================== */
 .roster-panel {
   background: white; border-radius: 8px;
@@ -659,10 +979,35 @@ select:focus, input[type="number"]:focus, input[type="text"]:focus {
     <button class="nav-tab active" onclick="switchTab('damage',this)">ダメ計</button>
     <button class="nav-tab" onclick="switchTab('speed',this)">素早さ</button>
   </div>
+  <button class="navbar-capture-btn" onclick="openCapturePicker()" title="画面をキャプチャしてアイコン認識">📷 画面キャプチャ</button>
+</div>
+
+<!-- 画面選択モーダル -->
+<div class="capture-modal" id="capture-modal">
+  <div class="capture-modal-content">
+    <div class="capture-modal-header">
+      <span>キャプチャする画面・ウィンドウを選択</span>
+      <button class="capture-modal-close" onclick="closeCapturePicker()">×</button>
+    </div>
+    <div class="capture-source-grid" id="capture-source-grid">
+      <div class="capture-modal-loading">画面一覧を取得中…</div>
+    </div>
+  </div>
+</div>
+
+<!-- スプライト初期化進捗バナー（初期は非表示） -->
+<div class="sprite-init-banner" id="sprite-init-banner" style="display:none">
+  <span class="sprite-init-text" id="sprite-init-text">📦 ポケモンスプライトを準備中…</span>
+  <div class="sprite-init-bar"><div class="sprite-init-fill" id="sprite-init-fill" style="width:0%"></div></div>
+  <span class="sprite-init-count" id="sprite-init-count">0 / 0</span>
+  <button class="sprite-init-close" id="sprite-init-close" onclick="document.getElementById('sprite-init-banner').style.display='none'" style="display:none">×</button>
 </div>
 
 <!-- メインコンテンツ -->
 <div class="main-content">
+
+<!-- 画面キャプチャ プレビュー（初期非表示） -->
+<div class="capture-preview" id="capture-preview" style="display:none"></div>
 
 <!-- 手持ち登録パネル -->
 <div class="roster-panel">
@@ -2347,7 +2692,13 @@ function typeBadge(t, small=false) {
   return `<span class="type-badge ${small?'small':''}" style="background:${TYPE_COLORS[t]||'#999'}">${t}</span>`;
 }
 
+// ローカルキャッシュ済みなら file:// 参照、未取得なら CDN にフォールバック
+let _spritesDirURL = null;     // file:///C:/.../sprites/
+const _spritesCached = new Set();  // 取得済みの no
 function spriteUrl(no) {
+  if (_spritesDirURL && _spritesCached.has(no)) {
+    return `${_spritesDirURL}${no}.png`;
+  }
   return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${no}.png`;
 }
 
@@ -3452,10 +3803,382 @@ function setRosterToSide(side, team, i) {
   }
 }
 
+
+// ==================== 画面キャプチャ ＆ Gemini AI 認識 ====================
+let _currentCapture = null;  // { canvas, name, time }
+let _lastGeminiText = '';
+
+function captureEscape(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ---- 画面ソース選択 ----
+async function openCapturePicker() {
+  if (!window.captureAPI) { alert('Electron 環境ではないため利用できません'); return; }
+  const modal = document.getElementById('capture-modal');
+  const grid = document.getElementById('capture-source-grid');
+  grid.innerHTML = '<div class="capture-modal-loading">画面一覧を取得中…</div>';
+  modal.classList.add('open');
+  try {
+    const sources = await window.captureAPI.getSources();
+    const prio = (s) => {
+      const n = (s.name||'').toLowerCase();
+      const kws = ['ポケモン','pokemon','discord','ポケチャン','champion'];
+      for (let i = 0; i < kws.length; i++) if (n.includes(kws[i].toLowerCase())) return i;
+      return 99;
+    };
+    sources.sort((a,b) => prio(a) - prio(b));
+    grid.innerHTML = sources.map(s =>
+      `<div class="capture-source-card" onclick="captureFromSource('${captureEscape(s.id)}', '${captureEscape(s.name)}')">
+        <img src="${s.thumbnail}" alt="">
+        <div class="capture-source-name" title="${captureEscape(s.name)}">${captureEscape(s.name)}</div>
+      </div>`
+    ).join('');
+  } catch (err) {
+    grid.innerHTML = `<div class="capture-modal-loading">取得失敗: ${captureEscape(err.message)}</div>`;
+  }
+}
+function closeCapturePicker() { document.getElementById('capture-modal').classList.remove('open'); }
+
+async function captureFromSource(sourceId, sourceName) {
+  closeCapturePicker();
+  let stream = null;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { mandatory: { chromeMediaSource: 'desktop', chromeMediaSourceId: sourceId } }
+    });
+    const video = document.createElement('video');
+    video.srcObject = stream;
+    await new Promise(res => { video.onloadedmetadata = res; });
+    await video.play();
+    await new Promise(r => setTimeout(r, 200));
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+    _currentCapture = { canvas, name: sourceName, time: new Date() };
+    showCapturePreview();
+  } catch (err) {
+    alert('キャプチャ失敗: ' + err.message);
+  } finally {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+  }
+}
+
+function showCapturePreview() {
+  if (!_currentCapture) return;
+  const preview = document.getElementById('capture-preview');
+  preview.style.display = 'block';
+  const c = _currentCapture;
+  preview.innerHTML = `
+    <div class="capture-preview-header">
+      <span><strong>キャプチャ:</strong> ${captureEscape(c.name)}
+        <span style="color:#a0aec0;">(${c.canvas.width}×${c.canvas.height} / ${c.time.toLocaleTimeString('ja-JP')})</span>
+      </span>
+      <div class="btn-group">
+        <button class="capture-btn-small recognize" onclick="runAIAnalysis()">🤖 AI解析</button>
+        <button class="capture-btn-small" onclick="openCapturePicker()">📷 再キャプチャ</button>
+        <button class="capture-btn-small secondary" onclick="closeCapturePreview()">閉じる</button>
+      </div>
+    </div>
+    <img src="${c.canvas.toDataURL('image/png')}" class="capture-preview-img" alt="">
+    <div class="recog-status" id="recog-status"></div>
+    <div id="recog-debug-wrap"></div>
+    <div class="recog-results" id="recog-results"></div>
+  `;
+  preview.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function closeCapturePreview() {
+  document.getElementById('capture-preview').style.display = 'none';
+  _currentCapture = null;
+  _lastGeminiText = '';
+}
+
+function setRecogStatus(text, type='') {
+  const el = document.getElementById('recog-status');
+  if (!el) return;
+  if (!text) { el.classList.remove('active'); return; }
+  el.textContent = text;
+  el.className = 'recog-status active ' + type;
+}
+
+// Gemini AI 解析の実行
+async function runAIAnalysis() {
+  if (!_currentCapture) { setRecogStatus('キャプチャ画像がありません', 'error'); return; }
+  if (!window.geminiAPI) { setRecogStatus('geminiAPI が利用できません', 'error'); return; }
+
+  document.getElementById('recog-results').innerHTML = '';
+  document.getElementById('recog-debug-wrap').innerHTML =
+    '<div class="recog-loading"><div class="recog-spinner"></div>Gemini AI に問い合わせ中…（数秒かかります）</div>';
+  setRecogStatus('🤖 Gemini Vision に画像を送信中…');
+
+  const dataUrl = _currentCapture.canvas.toDataURL('image/png');
+  const res = await window.geminiAPI.analyze(dataUrl);
+  document.getElementById('recog-debug-wrap').innerHTML = '';
+
+  if (!res.ok) {
+    setRecogStatus('❌ Gemini API エラー: ' + res.error, 'error');
+    return;
+  }
+
+  _lastGeminiText = res.text || '';
+  const parsed = parseGeminiResponse(_lastGeminiText);
+  if (!parsed) {
+    setRecogStatus('⚠ Gemini の応答を JSON 解析できませんでした（生レスポンスを下部に表示）', 'error');
+    renderGeminiResults({ left: [], right: [] });
+    return;
+  }
+
+  const cntL = parsed.left.filter(n => n != null).length;
+  const cntR = parsed.right.filter(n => n != null).length;
+  setRecogStatus(`✅ AI認識完了 (左:${cntL}匹 / 右:${cntR}匹) — 修正があればドロップダウンで変更してください`);
+  renderGeminiResults(parsed);
+}
+
+// Gemini の生テキストから JSON を抽出
+function parseGeminiResponse(text) {
+  if (!text) return null;
+  // そのまま JSON.parse
+  try { return normalizeGeminiResult(JSON.parse(text)); } catch {}
+  // ```json コードブロック
+  let m = text.match(/```(?:json)?\s*(\{[\s\S]*?\})\s*```/);
+  if (m) { try { return normalizeGeminiResult(JSON.parse(m[1])); } catch {} }
+  // 任意位置の {} を抽出
+  m = text.match(/\{[\s\S]*"left"[\s\S]*?\}/);
+  if (m) { try { return normalizeGeminiResult(JSON.parse(m[0])); } catch {} }
+  return null;
+}
+
+function normalizeGeminiResult(obj) {
+  if (!obj || typeof obj !== 'object') return null;
+  const norm = arr => {
+    if (!Array.isArray(arr)) return [];
+    return arr.slice(0, 6).map(n => (n == null || n === '') ? null : String(n).trim());
+  };
+  return { left: norm(obj.left), right: norm(obj.right) };
+}
+
+// ポケモン名から POKEMON_LIST のインデックスを引く（完全一致→部分一致）
+function findPokemonByName(name) {
+  if (!name) return -1;
+  const clean = name.replace(/[\s　]/g, '');
+  let idx = POKEMON_LIST.findIndex(p => p.name === clean);
+  if (idx >= 0) return idx;
+  idx = POKEMON_LIST.findIndex(p => p.name.includes(clean) || clean.includes(p.name));
+  return idx;
+}
+
+// 結果UIを描画（修正可能）
+function renderGeminiResults(parsed) {
+  // 長さ6に揃え、ポケモンインデックスを引く
+  const enrich = arr => {
+    const out = arr.map(n => ({ name: n, idx: findPokemonByName(n) }));
+    while (out.length < 6) out.push({ name: null, idx: -1 });
+    return out.slice(0, 6);
+  };
+  const left = enrich(parsed.left);
+  const right = enrich(parsed.right);
+
+  const allOptions = '<option value="-1">— (なし) —</option>' +
+    POKEMON_LIST.map((p, i) => `<option value="${i}">${captureEscape(p.name)}</option>`).join('');
+
+  const renderRow = (side, i, item) => {
+    const matched = item.idx >= 0;
+    const cls = matched ? 'matched' : (item.name ? 'no-match' : 'empty');
+    const icon = matched
+      ? `<img class="gemini-icon" src="${spriteUrl(POKEMON_LIST[item.idx].no)}" onerror="this.style.opacity=0.3" alt="">`
+      : `<div class="gemini-icon-empty">—</div>`;
+    const note = (item.name && !matched)
+      ? `<div class="gemini-warn">⚠ 「${captureEscape(item.name)}」: ポケモンリストに未一致</div>` : '';
+    return `<div class="gemini-row ${cls}">
+      <div class="gemini-slot-num">${i+1}</div>
+      ${icon}
+      <div class="gemini-cell">
+        <select id="gemini-${side}-${i}">${allOptions}</select>
+        ${note}
+      </div>
+    </div>`;
+  };
+
+  const panel = (side, label, klass, list) => `<div class="recog-team-panel ${klass}">
+    <div class="recog-team-header">${label}</div>
+    ${list.map((it, i) => renderRow(side, i, it)).join('')}
+  </div>`;
+
+  const wrap = document.getElementById('recog-results');
+  wrap.innerHTML =
+    panel('left', '🔵 自分の手持ち（左）', 'my', left) +
+    panel('right', '🔴 相手の手持ち（右）', 'opp', right);
+
+  // 認識→<select>初期値セット＆アイコンプレビュー連動
+  [['left', left], ['right', right]].forEach(([side, list]) => {
+    list.forEach((item, i) => {
+      const sel = document.getElementById(`gemini-${side}-${i}`);
+      if (sel) {
+        sel.value = item.idx >= 0 ? item.idx : -1;
+        sel.addEventListener('change', () => onGeminiSelectChange(side, i));
+      }
+    });
+  });
+
+  // アクション＆生レスポンス（grid下にフルワイドで）
+  const actions = document.createElement('div');
+  actions.className = 'gemini-actions-wrap';
+  actions.innerHTML = `
+    <div class="gemini-actions">
+      <button class="gemini-confirm" onclick="confirmGeminiResults()">✓ この内容で手持ちに反映</button>
+      <button class="gemini-cancel" onclick="closeCapturePreview()">❌ キャンセル</button>
+    </div>
+    <details class="gemini-raw-details">
+      <summary>▶ Gemini の生レスポンスを表示</summary>
+      <pre class="gemini-raw">${captureEscape(_lastGeminiText || '(空)')}</pre>
+    </details>
+  `;
+  wrap.appendChild(actions);
+}
+
+// ドロップダウン変更時：アイコンとマッチ状態を即時更新
+function onGeminiSelectChange(side, i) {
+  const sel = document.getElementById(`gemini-${side}-${i}`);
+  const row = sel.closest('.gemini-row');
+  if (!row) return;
+  const idx = parseInt(sel.value);
+  const matched = !isNaN(idx) && idx >= 0;
+  row.classList.toggle('matched', matched);
+  row.classList.toggle('no-match', false);
+  row.classList.toggle('empty', !matched);
+  // アイコン差し替え
+  const iconEl = row.querySelector('.gemini-icon, .gemini-icon-empty');
+  if (matched) {
+    const p = POKEMON_LIST[idx];
+    if (iconEl && iconEl.tagName === 'IMG') {
+      iconEl.src = spriteUrl(p.no);
+    } else if (iconEl) {
+      const img = document.createElement('img');
+      img.className = 'gemini-icon';
+      img.src = spriteUrl(p.no);
+      img.onerror = function(){ this.style.opacity = 0.3; };
+      iconEl.replaceWith(img);
+    }
+  } else {
+    if (iconEl && iconEl.tagName === 'IMG') {
+      const ph = document.createElement('div');
+      ph.className = 'gemini-icon-empty'; ph.textContent = '—';
+      iconEl.replaceWith(ph);
+    }
+  }
+  // 警告メッセージは消す（ユーザーが手動修正したので）
+  const warn = row.querySelector('.gemini-warn');
+  if (warn) warn.remove();
+}
+
+function confirmGeminiResults() {
+  let applied = 0;
+  for (let i = 0; i < 6; i++) {
+    const sL = document.getElementById(`gemini-left-${i}`);
+    const sR = document.getElementById(`gemini-right-${i}`);
+    if (sL) {
+      const idx = parseInt(sL.value);
+      roster.my[i] = (isNaN(idx) || idx < 0) ? null : (applied++, idx);
+    }
+    if (sR) {
+      const idx = parseInt(sR.value);
+      roster.opp[i] = (isNaN(idx) || idx < 0) ? null : (applied++, idx);
+    }
+  }
+  buildRoster();
+  closeCapturePreview();
+  // 手持ち登録パネルへスクロール
+  const rp = document.querySelector('.roster-panel');
+  if (rp) rp.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// 外側クリックでモーダルを閉じる
+document.addEventListener('click', (e) => {
+  if (e.target.id === 'capture-modal') closeCapturePicker();
+});
+
+// ==================== スプライトキャッシュ初期化 ====================
+async function initSpriteCache() {
+  if (!window.spriteAPI) return; // Electron外なら何もしない
+  // 全ポケモンの一意な no を収集
+  const nos = Array.from(new Set(POKEMON_LIST.map(p => p.no))).sort((a,b) => a-b);
+
+  // userData/sprites/ パスを取得（file://用URLにも変換）
+  const dir = await window.spriteAPI.getDir();
+  _spritesDirURL = 'file:///' + dir.replace(/\\/g, '/').replace(/\/$/, '') + '/';
+
+  // 既にキャッシュ済みのものを反映
+  const cached = await window.spriteAPI.listCached(nos);
+  cached.forEach(no => _spritesCached.add(no));
+
+  if (cached.length === nos.length) {
+    // 全部揃ってる → バナー出さない
+    return;
+  }
+
+  // バナー表示
+  const banner = document.getElementById('sprite-init-banner');
+  const text   = document.getElementById('sprite-init-text');
+  const fill   = document.getElementById('sprite-init-fill');
+  const count  = document.getElementById('sprite-init-count');
+  const close  = document.getElementById('sprite-init-close');
+  banner.style.display = 'flex';
+  banner.classList.remove('success','error');
+  close.style.display = 'none';
+  text.textContent = '📦 PokeAPI からスプライトをダウンロード中…';
+  count.textContent = `${cached.length} / ${nos.length}`;
+  fill.style.width = (cached.length / nos.length * 100) + '%';
+
+  // 進捗購読
+  window.spriteAPI.onProgress(d => {
+    if (d.no != null) _spritesCached.add(d.no);
+    const pct = (d.current / d.total * 100).toFixed(1);
+    fill.style.width = pct + '%';
+    count.textContent = `${d.current} / ${d.total}`;
+    text.textContent = `📦 DL中: #${d.no}（DL:${d.downloaded || 0} / 既存:${d.skipped || 0} / 失敗:${d.failed || 0}）`;
+    // 表示中の画像も再読込（任意・パフォーマンス考えて間引き）
+    if (d.current % 30 === 0) refreshDisplayedSprites();
+  });
+  window.spriteAPI.onDone(d => {
+    if (d.error) {
+      banner.classList.add('error');
+      text.textContent = '⚠ エラー: ' + d.error;
+    } else {
+      banner.classList.add('success');
+      const msg = `✅ スプライト準備完了 (新規:${d.downloaded} / 既存:${d.skipped}${d.failed?` / 失敗:${d.failed}`:''})`;
+      text.textContent = msg;
+      fill.style.width = '100%';
+      refreshDisplayedSprites();
+      // 4秒後に自動で閉じる
+      setTimeout(() => { banner.style.display = 'none'; }, 4000);
+    }
+    close.style.display = 'inline-block';
+  });
+
+  // ダウンロード開始
+  window.spriteAPI.download(nos);
+}
+
+// 表示中の <img class="poke-icon" / .roster-icon / .matchup-icon / .banner-icon> を再読込
+// （キャッシュ完了後に file:// 参照に切り替えるため）
+function refreshDisplayedSprites() {
+  document.querySelectorAll('.poke-icon, .roster-icon, .matchup-icon, .banner-icon, .dropdown-item img, .roster-dd-item img').forEach(img => {
+    // 現在の src が CDN URL なら、対応する no を再評価して差し替え
+    const m = (img.src || '').match(/\/pokemon\/(\d+)\.png/);
+    if (m) {
+      const no = parseInt(m[1]);
+      if (_spritesCached.has(no)) img.src = spriteUrl(no);
+    }
+  });
+}
+
 // ==================== 起動 ====================
 document.addEventListener('DOMContentLoaded', () => {
   initSelects();
   buildRoster();
+  initSpriteCache();
   // ドキュメントクリックで全ドロップダウンを閉じる
   document.addEventListener('click', (e) => {
     if (!e.target.closest('#atk-search') && !e.target.closest('#atk-dropdown')) closeDropdown('atk');

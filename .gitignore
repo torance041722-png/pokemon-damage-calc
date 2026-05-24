@@ -18,3 +18,12 @@ Thumbs.db
 # エディタ設定
 .vscode/
 .idea/
+
+# === 🔑 秘密情報 (絶対にコミットしない) ===
+config.json
+*.local.json
+.env
+.env.*
+!.env.example
+# テンプレートは公開してよい
+!config.example.json

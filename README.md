@@ -55,19 +55,49 @@ Electron 製の Windows スタンドアロンアプリで、ブラウザ不要�
 
 ## 🛠️ 開発者向け
 
+### 初回セットアップ
+
 ```bash
-# 依存関係インストール
+# 1. 依存関係インストール
 npm install
 
-# 開発時の起動（ホットリロードなし）
-npm start
+# 2. Gemini API キーを設定
+#    config.example.json を config.json にコピー
+#    geminiApiKey に自分の API キーを入れる
+#    （取得: https://aistudio.google.com/app/apikey 無料枠あり）
+copy config.example.json config.json
+# あるいは手動で config.json を作成し以下を記載:
+#   {"geminiApiKey": "AIzaSy..."}
 
+# 3. 起動
+npm start
+```
+
+> ⚠️ **`config.json` は `.gitignore` で除外されています** ので GitHub には push されません。
+> 自分の API キーが他人に使われる事故を防げます。
+
+### ビルド
+
+```bash
 # Windows 用 .exe のビルド（インストーラー + ポータブル）
 npm run build
 ```
 
 ビルド成果物は `dist/` に出力されます。
 アイコン画像は `build/icon.ico` です。差し替える場合はこのファイルを置き換えてください。
+
+### 配布版での API キー設定
+
+ビルドした `.exe` を別マシンで使う場合、ユーザー側でも API キーを置く必要があります：
+
+```
+%APPDATA%\pokemon-damage-calc\config.json
+```
+
+中身:
+```json
+{ "geminiApiKey": "YOUR_KEY_HERE" }
+```
 
 ## 🧱 技術スタック
 

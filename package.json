@@ -33,8 +33,18 @@
     ],
     "win": {
       "target": [
-        { "target": "nsis", "arch": ["x64"] },
-        { "target": "portable", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
       "icon": "build/icon.ico",
       "executableName": "pokemon-damage-calc",
@@ -53,5 +63,9 @@
     "portable": {
       "artifactName": "pokemon-damage-calc-portable-${version}.${ext}"
     }
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "node-fetch": "^2.7.0"
   }
 }

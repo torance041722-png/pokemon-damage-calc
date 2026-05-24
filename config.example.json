@@ -1,0 +1,6 @@
+{
+  "_comment": "このファイルを `config.json` にコピーして、自分のGemini APIキーを設定してください。config.json はGitに含まれません。",
+  "_setup": "1) このファイルを config.json にリネーム/コピー  2) geminiApiKey にAPIキーを入力  3) npm start で起動",
+  "_apiKeyHowTo": "Gemini APIキーの取得: https://aistudio.google.com/app/apikey （無料枠あり）",
+  "geminiApiKey": "YOUR_GEMINI_API_KEY_HERE"
+}
