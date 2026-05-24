@@ -1,0 +1,57 @@
+{
+  "name": "pokemon-damage-calc",
+  "version": "1.0.0",
+  "description": "ポケモンチャンピオンズ ダメージ計算ツール",
+  "main": "main.js",
+  "author": "",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "build": "electron-builder",
+    "build:installer": "electron-builder --win nsis",
+    "build:portable": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^26.8.1"
+  },
+  "build": {
+    "appId": "com.pokechan.damage-calc",
+    "productName": "ポケモンチャンピオンズ ダメージ計算ツール",
+    "copyright": "Copyright © 2026",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "index.html",
+      "package.json",
+      "!backups/**",
+      "!dist/**",
+      "!build/**"
+    ],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ],
+      "icon": "build/icon.ico",
+      "executableName": "pokemon-damage-calc",
+      "artifactName": "pokemon-damage-calc-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ポケチャン ダメ計",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "pokemon-damage-calc-portable-${version}.${ext}"
+    }
+  }
+}

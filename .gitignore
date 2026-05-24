@@ -1,0 +1,20 @@
+# Node.js
+node_modules/
+
+# Electron-builder の出力（配布物は Releases へアップロード）
+dist/
+
+# ログ
+*.log
+builder-debug.yml
+
+# ローカルバックアップ
+backups/
+
+# OS が生成するファイル
+Thumbs.db
+.DS_Store
+
+# エディタ設定
+.vscode/
+.idea/
